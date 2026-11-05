@@ -2,7 +2,6 @@
 
 set -euo pipefail
 
-# Ensure MISE_PROJECT_ROOT is set
 if [[ -z "${MISE_PROJECT_ROOT:-}" ]]; then
   echo "Error: MISE_PROJECT_ROOT is not set. Please run from the repository root." >&2
   exit 1
@@ -11,20 +10,19 @@ fi
 CONF_DIR="$HOME/.config/mise/conf.d"
 mkdir -p "$CONF_DIR"
 
-activate_all() {
-  for dir in "$MISE_PROJECT_ROOT"/*/; do
-    [ -f "${dir}mise.toml" ] || continue
-    name=$(basename "$dir")
-    activate "${name}"
+module_srcs() {
+  local module="$1" f
+  for f in "$MISE_PROJECT_ROOT/$module/mise.toml" "$MISE_PROJECT_ROOT/$module/mise."*.toml; do
+    if [[ -f "$f" ]]; then
+      printf '%s\n' "$f"
+    fi
   done
 }
 
-module_paths() {
-  local module="$1"
-  local -n src_out="$2"
-  local -n dst_out="$3"
-  src_out="$MISE_PROJECT_ROOT/$module/mise.toml"
-  dst_out="$CONF_DIR/$module.toml"
+dst_for() {
+  local module="$1" base
+  base=$(basename "$2")
+  printf '%s' "$CONF_DIR/$module.${base#mise.}"
 }
 
 activate() {
@@ -33,16 +31,19 @@ activate() {
     echo "Error: Module name required for activate." >&2
     exit 1
   fi
-  local src dst
-  module_paths "$module" src dst
 
-  [[ -f "$src" ]] || {
-    echo "error: no mise.toml at $src" >&2
+  local srcs=() src dst
+  mapfile -t srcs < <(module_srcs "$module")
+  if [[ ${#srcs[@]} -eq 0 ]]; then
+    echo "error: no mise.toml or mise.*.toml in $MISE_PROJECT_ROOT/$module" >&2
     exit 1
-  }
-  mkdir -p "$(dirname "$dst")"
-  ln -sfn "$src" "$dst"
-  echo "activated: $src -> $dst"
+  fi
+
+  for src in "${srcs[@]}"; do
+    dst=$(dst_for "$module" "$src")
+    ln -sfn "$src" "$dst"
+    echo "activated: $src -> $dst"
+  done
 }
 
 deactivate() {
@@ -51,53 +52,82 @@ deactivate() {
     echo "Error: Module name required for deactivate." >&2
     exit 1
   fi
-  local src dst
-  module_paths "$module" src dst
 
-  if [ -L "${dst}" ]; then
-    rm "${dst}"
-    echo "Deactivated ${module}: removed ${dst}"
-  elif [ -e "${dst}" ]; then
-    echo "Cannot deactivate ${module}: ${dst} exists but is not a symlink" >&2
-    exit 1
-  else
+  local srcs=() src dst removed=0
+  mapfile -t srcs < <(module_srcs "$module")
+
+  for src in "${srcs[@]}"; do
+    dst=$(dst_for "$module" "$src")
+    if [[ -L "$dst" ]]; then
+      rm "$dst"
+      echo "Deactivated ${module}: removed ${dst}"
+      removed=$((removed + 1))
+    elif [[ -e "$dst" ]]; then
+      echo "Cannot deactivate ${module}: ${dst} exists but is not a symlink" >&2
+      exit 1
+    fi
+  done
+
+  if [[ $removed -eq 0 ]]; then
     echo "${module} already inactive"
   fi
 }
 
 deactivate_all() {
+  local dst target module
   for dst in "$CONF_DIR"/*.toml; do
-    [ -L "$dst" ] || continue
-    case "$(readlink "$dst")" in
+    [[ -L "$dst" ]] || continue
+    target=$(readlink "$dst")
+    case "$target" in
     "$MISE_PROJECT_ROOT"/*)
-      module=$(basename "${dst}" .toml)
-      deactivate "${module}"
+      module=${target#"$MISE_PROJECT_ROOT"/}
+      module=${module%%/*}
+      deactivate "$module"
       ;;
     esac
   done
 }
 
 status() {
-  local active=() inactive=()
-  for dir in "$MISE_PROJECT_ROOT"/*/; do
-    [ -f "${dir}mise.toml" ] || continue
-    local module
-    module=$(basename "$dir")
-    local src dst
-    module_paths "$module" src dst
+  local green=$'\033[32m' yellow=$'\033[33m' red=$'\033[31m' reset=$'\033[0m'
+  local active=() partial=() inactive=()
+  local dir module srcs=() src dst total linked
 
-    if [ -L "$dst" ] && [ "$(readlink "$dst")" = "$src" ]; then
+  for dir in "$MISE_PROJECT_ROOT"/*/; do
+    [[ -f "${dir}mise.toml" ]] || continue
+    module=$(basename "$dir")
+
+    mapfile -t srcs < <(module_srcs "$module")
+    total=${#srcs[@]}
+    linked=0
+    for src in "${srcs[@]}"; do
+      dst=$(dst_for "$module" "$src")
+      if [[ -L "$dst" && $(readlink "$dst") == "$src" ]]; then
+        linked=$((linked + 1))
+      fi
+    done
+
+    if [[ $linked -eq $total ]]; then
       active+=("$module")
+    elif [[ $linked -gt 0 ]]; then
+      partial+=("$module")
     else
       inactive+=("$module")
     fi
   done
 
-  local green=$'\033[32m' red=$'\033[31m' reset=$'\033[0m'
-  printf "\n%sActive:%s\n" "${green}" "${reset}"
-  printf '  %s\n' "${active[@]}"
-  printf "\n%sInactive:%s\n" "${red}" "${reset}"
-  printf '  %s\n' "${inactive[@]}"
+  printf '\n%sActive:%s\n' "$green" "$reset"
+  if [[ ${#active[@]} -gt 0 ]]; then
+    printf '  %s\n' "${active[@]}"
+  fi
+  if [[ ${#partial[@]} -gt 0 ]]; then
+    printf '\n%sPartially linked:%s\n' "$yellow" "$reset"
+    printf '  %s\n' "${partial[@]}"
+  fi
+  printf '\n%sInactive:%s\n' "$red" "$reset"
+  if [[ ${#inactive[@]} -gt 0 ]]; then
+    printf '  %s\n' "${inactive[@]}"
+  fi
 }
 
 case "${1:-}" in

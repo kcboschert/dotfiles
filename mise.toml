@@ -3,6 +3,7 @@ dotfiles.root = "~/.dotfiles"
 
 [dotfiles]
 "~/.dotfiles" = "."
+"~/.config/mise/miserc.toml" = { source = "miserc.toml", mode = "symlink" }
 
 [bootstrap.packages]
 "brew:curl" = "latest"
