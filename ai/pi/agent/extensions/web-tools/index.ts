@@ -150,6 +150,13 @@ export default function (pi: ExtensionAPI) {
         }
 
         clearTimeout(timer);
+        if (!res.ok) {
+          return {
+            content: [{ type: "text", text: `Error: HTTP ${res.status} ${res.statusText}` }],
+            details: {},
+            isError: true,
+          };
+        }
         const body = await res.text();
         const titleRe = /class="result__title"[^>]*>[\s\S]*?<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g;
         const snippetRe = /class="result__snippet"[^>]*>([\s\S]*?)<\/div>/g;
