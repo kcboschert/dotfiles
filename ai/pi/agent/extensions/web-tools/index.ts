@@ -99,12 +99,12 @@ export default function (pi: ExtensionAPI) {
       ),
     }),
     async execute(_id, { query, page }) {
+      // The timer stays active until every request and body read is done.
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 30_000);
       try {
         const base = "https://html.duckduckgo.com/html/";
         const pageNumber = typeof page === "number" && page >= 1 ? page : 1;
-
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 30_000);
 
         let res: Response;
         if (pageNumber <= 1) {
@@ -120,7 +120,6 @@ export default function (pi: ExtensionAPI) {
             signal: controller.signal,
           });
           if(!tokenRes.ok) {
-            clearTimeout(timer);
             return {
               content: [{ type: "text", text: `Error: HTTP ${tokenRes.status} ${tokenRes.statusText}`}],
               details: {},
@@ -131,7 +130,6 @@ export default function (pi: ExtensionAPI) {
           const vqd = tokenHtml.match(/name="vqd" value="([^"]+)"/i)?.[1];
           const kl = tokenHtml.match(/name="kl" value="([^"]+)"/i)?.[1] ?? "wt-wt";
           if (!vqd) {
-            clearTimeout(timer);
             return {
               content: [{ type: "text", text: "Error: DuckDuckGo did not return a pagination token."}],
               details: {},
@@ -149,7 +147,6 @@ export default function (pi: ExtensionAPI) {
           );
         }
 
-        clearTimeout(timer);
         if (!res.ok) {
           return {
             content: [{ type: "text", text: `Error: HTTP ${res.status} ${res.statusText}` }],
@@ -203,6 +200,8 @@ export default function (pi: ExtensionAPI) {
           details: {},
           isError: true,
         };
+      } finally {
+        clearTimeout(timer);
       }
     },
   });
