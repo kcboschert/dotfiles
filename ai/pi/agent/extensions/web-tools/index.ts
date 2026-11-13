@@ -18,11 +18,11 @@ const decodeHtmlEntities = (str: string) => {
     if (entities[match]) return entities[match];
     if (match.startsWith('&#x')) {
       const code = parseInt(match.slice(3, -1), 16);
-      return isNaN(code) ? match : String.fromCharCode(code);
+      return isNaN(code) || code > 0x10FFFF ? match : String.fromCodePoint(code);
     }
     if (match.startsWith('&#')) {
       const code = parseInt(match.slice(2, -1), 10);
-      return isNaN(code) ? match : String.fromCharCode(code);
+      return isNaN(code) || code > 0x10FFFF ? match : String.fromCodePoint(code);
     }
     return match;
   });
