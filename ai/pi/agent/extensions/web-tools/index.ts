@@ -159,10 +159,10 @@ export default function (pi: ExtensionAPI) {
         }
         const body = await res.text();
         const titleRe = /class="result__title"[^>]*>[\s\S]*?<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g;
-        const snippetRe = /class="result__snippet"[^>]*>([\s\S]*?)<\/div>/g;
-        const titles: Array<{ link: string; title: string }> = [];
+        const snippetRe = /class="result__snippet"[^>]*>([\s\S]*?)<\/div>/;
+        const titles: Array<{ link: string; title: string; snippet: string }> = [];
         let m: RegExpExecArray | null;
-        while ((m = titleRe.exec(body)) && titles.length < 8) {
+        while ((m = titleRe.exec(body)) && titles.length < 10) {
           let link = m[1];
           let finalLink = link;
           try {
@@ -175,11 +175,15 @@ export default function (pi: ExtensionAPI) {
           } catch (e) {
             // fallback to link if URL parsing fails
           }
-          titles.push({ link: finalLink, title: decodeHtmlEntities(m[2].replace(/<[^>]+>/g, "").trim()) });
-        }
-        const snippets: string[] = [];
-        while ((m = snippetRe.exec(body)) && snippets.length < 8) {
-          snippets.push(decodeHtmlEntities(m[1].replace(/<[^>]+>/g, "").trim()));
+          // Look for the excerpt/snippet within this result's block
+          const nextTitleIndex = body.indexOf('class="result__title"', m.index + 1);
+          const block = body.slice(m.index, nextTitleIndex === -1 ? body.length : nextTitleIndex);
+          const snippetMatch = snippetRe.exec(block);
+          titles.push({
+            link: finalLink,
+            title: decodeHtmlEntities(m[2].replace(/<[^>]+>/g, "").trim()),
+            snippet: snippetMatch ? decodeHtmlEntities(snippetMatch[1].replace(/<[^>]+>/g, "").trim()) : "",
+          });
         }
         if (titles.length === 0) {
           return {
@@ -187,10 +191,10 @@ export default function (pi: ExtensionAPI) {
             details: {},
           };
         }
-        const results = titles.map((t, i) => ({
+        const results = titles.map((t) => ({
           title: t.title,
           sourceUrl: t.link,
-          excerpt: snippets[i] ?? "",
+          excerpt: t.snippet,
         }));
         return { content: [{ type: "text", text: JSON.stringify(results, null, 2) }], details: {} };
       } catch (e) {
