@@ -1,6 +1,7 @@
 // original source: https://github.com/itayinbarr/little-coder/blob/main/.pi/extensions/extra-tools/index.ts
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "@sinclair/typebox";
+import { htmlToText } from "./html-to-text.ts";
 
 const decodeHtmlEntities = (str: string) => {
   const entities: Record<string, string> = {
@@ -31,7 +32,7 @@ export default function (pi: ExtensionAPI) {
   pi.registerTool({
     name: "web_fetch",
     label: "WebFetch",
-    description: "Fetch a URL and return its text content (HTML stripped). Capped at 25K chars.",
+    description: "Fetch a URL and return its text content (HTML stripped, paragraph and line breaks kept). Capped at 25K chars.",
     parameters: Type.Object({
       url: Type.String({ description: "URL to fetch" }),
       prompt: Type.Optional(Type.String({ description: "Hint for what to extract (informational)" })),
@@ -71,10 +72,7 @@ export default function (pi: ExtensionAPI) {
             }
           }
 
-          text = text.replace(/<script[^>]*>[\s\S]*?<\/script>/gi, "");
-          text = text.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, "");
-          text = text.replace(/<[^>]+>/g, " ");
-          text = text.replace(/\s+/g, " ").trim();
+          text = htmlToText(text);
         }
         if (text.length > 25_000) text = text.slice(0, 25_000);
         text = decodeHtmlEntities(text);
