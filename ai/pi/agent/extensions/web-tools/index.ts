@@ -28,6 +28,35 @@ const decodeHtmlEntities = (str: string) => {
   });
 };
 
+// cache DDG's pagination token (vqd) to avoid making multiple requests for pages > 1
+const PAGINATION_TOKEN_TTL_MS = 5 * 60 * 1000;
+const paginationTokens = new Map<string, { vqd: string; kl: string; expiresAt: number }>();
+
+const isBotChallenge = (res: Response, html: string) =>
+  res.status === 202 || html.includes('id="challenge-form"');
+
+const rateLimitError = () => ({
+  content: [{ type: "text" as const, text: "Error: DuckDuckGo is rate limiting requests (it returned a bot challenge). Wait a while before searching again." }],
+  details: {},
+  isError: true,
+});
+
+const pruneExpiredPaginationTokens = () => {
+  const now = Date.now();
+  for (const [query, token] of paginationTokens) {
+    if (token.expiresAt <= now) paginationTokens.delete(query);
+  }
+};
+
+const rememberPaginationToken = (query: string, html: string) => {
+  const vqd = html.match(/name="vqd" value="([^"]+)"/i)?.[1];
+  if (!vqd) return undefined;
+  const kl = html.match(/name="kl" value="([^"]+)"/i)?.[1] ?? "wt-wt";
+  const token = { vqd, kl, expiresAt: Date.now() + PAGINATION_TOKEN_TTL_MS };
+  paginationTokens.set(query, token);
+  return token;
+};
+
 export default function (pi: ExtensionAPI) {
   pi.registerTool({
     name: "web_fetch",
@@ -99,6 +128,7 @@ export default function (pi: ExtensionAPI) {
       ),
     }),
     async execute(_id, { query, page }) {
+      pruneExpiredPaginationTokens();
       // The timer stays active until every request and body read is done.
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 30_000);
@@ -114,28 +144,32 @@ export default function (pi: ExtensionAPI) {
             signal: controller.signal,
           });
         } else {
-          const tokenRes = await fetch(`${base}?q=${encodeURIComponent(query)}`, {
-            headers: { "User-Agent": "Mozilla/5.0 (compatible)" },
-            redirect: "follow",
-            signal: controller.signal,
-          });
-          if(!tokenRes.ok) {
-            return {
-              content: [{ type: "text", text: `Error: HTTP ${tokenRes.status} ${tokenRes.statusText}`}],
-              details: {},
-              isError: true,
-            };
+          let token = paginationTokens.get(query);
+          if (!token || token.expiresAt <= Date.now()) {
+            const tokenRes = await fetch(`${base}?q=${encodeURIComponent(query)}`, {
+              headers: { "User-Agent": "Mozilla/5.0 (compatible)" },
+              redirect: "follow",
+              signal: controller.signal,
+            });
+            if(!tokenRes.ok) {
+              return {
+                content: [{ type: "text", text: `Error: HTTP ${tokenRes.status} ${tokenRes.statusText}`}],
+                details: {},
+                isError: true,
+              };
+            }
+            const tokenHtml = await tokenRes.text();
+            token = rememberPaginationToken(query, tokenHtml);
+            if (!token) {
+              if (isBotChallenge(tokenRes, tokenHtml)) return rateLimitError();
+              return {
+                content: [{ type: "text", text: "Error: DuckDuckGo did not return a pagination token."}],
+                details: {},
+                isError: true,
+              };
+            }
           }
-          const tokenHtml = await tokenRes.text();
-          const vqd = tokenHtml.match(/name="vqd" value="([^"]+)"/i)?.[1];
-          const kl = tokenHtml.match(/name="kl" value="([^"]+)"/i)?.[1] ?? "wt-wt";
-          if (!vqd) {
-            return {
-              content: [{ type: "text", text: "Error: DuckDuckGo did not return a pagination token."}],
-              details: {},
-              isError: true,
-            };
-          }
+          const { vqd, kl } = token;
           const offset = (pageNumber - 1) * 10;
           res = await fetch(
             `${base}?q=${encodeURIComponent(query)}&s=${offset}&dc=${offset + 1}&v=l&o=json&api=d.js&vqd=${encodeURIComponent(vqd)}&kl=${encodeURIComponent(kl)}&nextParams=`,
@@ -155,6 +189,7 @@ export default function (pi: ExtensionAPI) {
           };
         }
         const body = await res.text();
+        if (pageNumber <= 1) rememberPaginationToken(query, body);
         const titleRe = /class="result__title"[^>]*>[\s\S]*?<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g;
         const snippetRe = /class="result__snippet"[^>]*>([\s\S]*?)<\/div>/;
         const titles: Array<{ link: string; title: string; snippet: string }> = [];
@@ -183,6 +218,7 @@ export default function (pi: ExtensionAPI) {
           });
         }
         if (titles.length === 0) {
+          if (isBotChallenge(res, body)) return rateLimitError();
           return {
             content: [{ type: "text", text: "No results found" }],
             details: {},
