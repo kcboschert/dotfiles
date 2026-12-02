@@ -6,6 +6,9 @@
 [bootstrap.hooks.post-packages]
 run = "~/.dotfiles/ai/setup_linux.sh"
 
+[bootstrap.hooks.post-tools]
+run = "cd ~/.dotfiles/ai/pi/agent/extensions/web-tools && mise exec -- npm install"
+
 [tools]
 pi = "latest"
 rtk = "latest"
