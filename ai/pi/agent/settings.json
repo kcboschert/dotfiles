@@ -2,15 +2,12 @@
   "_docs": "https://pi.dev/docs/latest/settings",
   "enableInstallTelemetry": false,
   "defaultProjectTrust": "ask",
-  "theme": "adventure",
+  "theme": "system",
   "hideThinkingBlock": true,
   "autocompleteMaxVisible": 10,
-  "showCacheMissNotices": true,
   "terminal": {
     "showTerminalProgress": true
   },
-  "defaultProvider": "llama-server=http://llamacpp:8080",
-  "defaultModel": "unsloth/gemma-4-12B-it-qat-GGUF:Q4_K_XL",
   "defaultThinkingLevel": "medium",
   "editorPaddingX": 1,
   "transport": "auto",
@@ -20,11 +17,39 @@
     "npm:@gotgenes/pi-subagents",
     "npm:@gotgenes/pi-permission-system",
     "npm:@gotgenes/pi-nocd",
-    "npm:pi-tool-display",
+    "npm:pi-claude-code-ui",
     "npm:pi-rtk-optimizer",
     "npm:pi-llama-cpp"
   ],
-  "lastChangelogVersion": "1.4.0",
+  "lastChangelogVersion": "1.8.0",
   "quietStartup": false,
-  "tuiMode": "regular"
+  "tuiMode": "regular",
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:@gotgenes/pi-subagents\",\"scope\":\"user\"}": "26.0.2",
+    "{\"source\":\"npm:@gotgenes/pi-permission-system\",\"scope\":\"user\"}": "46.1.1",
+    "{\"source\":\"npm:@gotgenes/pi-nocd\",\"scope\":\"user\"}": "2.0.0",
+    "{\"source\":\"npm:pi-rtk-optimizer\",\"scope\":\"user\"}": "0.9.0",
+    "{\"source\":\"npm:pi-claude-code-ui\",\"scope\":\"user\"}": "1.0.115"
+  },
+  "notices": {
+    "cacheMisses": true,
+    "cacheWarming": true,
+    "compactionCosts": true,
+    "reasoningDrops": true
+  },
+  "defaultProvider": "llama-server=http://llamacpp:8080",
+  "defaultModel": "unsloth/gemma-4-12B-it-qat-GGUF:Q4_K_XL",
+  "terminalThemePrevious": "atom",
+  "terminalTheme": false,
+  "themeAdaptive": false,
+  "diffTheme": "tokyo-night",
+  "toolBackground": "transparent",
+  "groupToolCalls": false,
+  "thinkingMode": "live",
+  "liveToolPreview": true,
+  "liveToolPreviewLines": 5,
+  "bashIntent": "model",
+  "bashOutputMode": "preview",
+  "bashCollapsedLines": 4000,
+  "extraToolOutputExpanded": false
 }
