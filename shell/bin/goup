@@ -23,6 +23,7 @@ fi
 if command -v mise >/dev/null 2>&1; then
   echo -e "${BLUE}Updating mise packages...${RESET}"
   mise up
+  mise bootstrap --update
 fi
 
 echo -e "${GREEN}All updates complete!${RESET}"
