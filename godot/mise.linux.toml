@@ -1,5 +1,8 @@
+[tool_alias]
+godot = "github:godotengine/godot"
+
 [tools]
-"github:godotengine/godot" = { version = "latest", matching_regex = "^Godot_.*-stable_mono_", rename_exe = "godot", postinstall = { run = "ln -fs $(mise which godot) ~/.bin/godot" } }
+godot = { version = "latest", matching_regex = "^Godot_.*-stable_mono_", rename_exe = "godot", postinstall = { run = "ln -fs $(mise which godot) ~/.bin/godot" } }
 
 [dotfiles]
 "~/.local/share/applications/godot.desktop" = { source = "~/.dotfiles/godot/godot.desktop", mode = "symlink" }
