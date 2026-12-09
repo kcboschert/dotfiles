@@ -1,3 +1,6 @@
 [tools]
 uv = { version = "latest", os = "macos" }
-"pipx:Mic92/strace-macos" = { version = "latest", os = "macos", uvx_args = "--python /usr/bin/python3" }
+"pipx:Mic92/strace-macos" = { version = "latest", os = "macos", depends = ["uv"], uvx_args = "--python /usr/bin/python3" }
+
+[bootstrap.packages]
+"apt:strace" = { version = "latest", os = "linux" }
