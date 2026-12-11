@@ -19,7 +19,8 @@
     "npm:@gotgenes/pi-nocd",
     "npm:pi-claude-code-ui",
     "npm:pi-rtk-optimizer",
-    "npm:pi-llama-cpp"
+    "npm:pi-llama-cpp",
+    "git:github.com/obra/superpowers"
   ],
   "lastChangelogVersion": "1.8.0",
   "quietStartup": false,
