@@ -19,7 +19,6 @@
 
 ## Writing code
 
-- ALWAYS inform me of what you're doing before changing any files.
 - Use the red - green - refactor methodology of Test-Driven Development (TDD).
 - Readability and maintainability are primary concerns. Prefer simple over clever/complex solutions.
 - If you believe a trade-off in readability for performance is worth it, say so and tell me why.

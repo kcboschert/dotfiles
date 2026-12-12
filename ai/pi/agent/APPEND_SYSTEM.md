@@ -15,5 +15,6 @@
 
 ### Other Guidelines
 
+- Use English for all text unless otherwise requested by the user.
 - After using the `web_search` tool, ALWAYS follow up by calling the `web_fetch` tool on the most relevant `excerpt`s' `sourceUrl`.
 - DO NOT use the bash tool for writing out your thoughts.
