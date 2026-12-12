@@ -39,7 +39,7 @@
     "reasoningDrops": true
   },
   "defaultProvider": "llama-server=http://llamacpp:8080",
-  "defaultModel": "unsloth/gemma-4-12B-it-qat-GGUF:Q4_K_XL",
+  "defaultModel": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF:IQ3_XXS",
   "terminalThemePrevious": "atom",
   "terminalTheme": false,
   "themeAdaptive": false,

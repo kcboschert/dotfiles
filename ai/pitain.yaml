@@ -1,0 +1,2 @@
+provider: "llamacpp"
+llamacpp_presets_file: ~/.config/pitain/presets.ini

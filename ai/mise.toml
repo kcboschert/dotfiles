@@ -12,7 +12,10 @@ run = "cd ~/.dotfiles/ai/pi/agent/extensions/web-tools && mise exec -- npm insta
 [tools]
 pi = "latest"
 rtk = "latest"
+"go:github.com/kcboschert/pitain/cmd/pitain" = { version = "latest", minimum_release_age = "0s" }
 
 [dotfiles]
 "~/.bin/*" = { source = "~/.dotfiles/ai/bin/*", mode = "symlink" }
 "~/.pi" = { source = "~/.dotfiles/ai/pi", mode = "symlink" }
+"~/.config/pitain/presets.ini" = { source = "~/.dotfiles/ai/llama_presets.ini", mode = "symlink" }
+"~/.config/pitain.yaml" = { source = "~/.dotfiles/ai/pitain.yaml", mode = "symlink" }
