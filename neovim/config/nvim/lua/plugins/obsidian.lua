@@ -39,7 +39,7 @@ return {
       end
       return tostring(os.time()) .. "-" .. suffix
     end,
-    picker = { name = "snacks.pick" },
+    picker = { name = "snacks.picker" },
     search = {
       sort_by = "accessed",
       sort_reversed = true,
