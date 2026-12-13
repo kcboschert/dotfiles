@@ -15,22 +15,20 @@
   "packages": [
     "npm:@victor-software-house/pi-curated-themes",
     "npm:@gotgenes/pi-subagents",
-    "npm:@gotgenes/pi-permission-system",
-    "npm:@gotgenes/pi-nocd",
+    "npm:pi-warden",
     "npm:pi-claude-code-ui",
     "npm:pi-rtk-optimizer",
     "npm:pi-llama-cpp",
     "git:github.com/obra/superpowers"
   ],
-  "lastChangelogVersion": "1.8.0",
+  "lastChangelogVersion": "1.10.0",
   "quietStartup": false,
   "tuiMode": "regular",
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:@gotgenes/pi-subagents\",\"scope\":\"user\"}": "26.0.2",
-    "{\"source\":\"npm:@gotgenes/pi-permission-system\",\"scope\":\"user\"}": "46.1.1",
-    "{\"source\":\"npm:@gotgenes/pi-nocd\",\"scope\":\"user\"}": "2.0.0",
+    "{\"source\":\"npm:@gotgenes/pi-subagents\",\"scope\":\"user\"}": "27.0.0",
     "{\"source\":\"npm:pi-rtk-optimizer\",\"scope\":\"user\"}": "0.9.0",
-    "{\"source\":\"npm:pi-claude-code-ui\",\"scope\":\"user\"}": "1.0.115"
+    "{\"source\":\"npm:pi-claude-code-ui\",\"scope\":\"user\"}": "1.0.115",
+    "{\"source\":\"npm:pi-warden\",\"scope\":\"user\"}": "2.20.2"
   },
   "notices": {
     "cacheMisses": true,

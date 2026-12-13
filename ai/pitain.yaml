@@ -1,2 +1,4 @@
 provider: "llamacpp"
 llamacpp_presets_file: ~/.config/pitain/presets.ini
+environment:
+  - DUMMY_KEY=dummy

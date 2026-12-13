@@ -1,0 +1,15 @@
+{
+  "typesafe": true,
+  "mode": "steer",
+  "typesafeBackend": {
+    "label": "llama.cpp",
+    "host": "http://localhost:8080",
+    "path": "/v1/systemone",
+    "defaultModel": "ggml-org/Laya-GGUF:BF16",
+    "keyEnv": "DUMMY_KEY"
+  },
+  "prefs": {
+    "enable": true,
+    "inject": false
+  }
+}
