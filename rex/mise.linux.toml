@@ -1,0 +1,31 @@
+# Rex server for Linux/Debian.
+# Docs: https://www.superlogical.com/rex/docs/linux/installation
+
+[bootstrap.apt.sources.rex]
+uris = "https://pkgs.superlogical.com/rex/apt"
+suites = "stable"
+components = "main"
+key = "https://pkgs.superlogical.com/rex/keys/rex-archive-keyring.gpg"
+fingerprint = "E28636AC71905C6DDE40C1EDFAA6B80F641307A7"
+
+# Debian ships an unrelated "rex" package (the Perl (R)?ex tool). These pins make
+# apt prefer Rex's repo; priority 1001 also allows the downgrade, so plain
+# apt-get install works without --allow-downgrades.
+[bootstrap.files."/etc/apt/preferences.d/rex"]
+content = """
+Package: rex
+Pin: origin pkgs.superlogical.com
+Pin-Priority: 1001
+
+Package: rex
+Pin: release *
+Pin-Priority: -1
+"""
+phase = "pre-packages"
+
+[bootstrap.packages]
+"apt:rex" = "latest"
+
+# Set up the personal server once per machine, per the docs quickstart.
+[bootstrap.hooks.post-packages]
+run = "~/.dotfiles/rex/install-server.sh"
