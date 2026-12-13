@@ -1,0 +1,5 @@
+[tools]
+"github:cjpais/handy" = { version = "latest", asset_pattern = "Handy_*_amd64.deb", postinstall = { run = 'sudo apt install -y "$MISE_TOOL_INSTALL_PATH/Handy_${MISE_TOOL_VERSION}_amd64.deb"' } }
+
+[bootstrap.packages]
+"apt:xdotool" = { version = "latest" }
