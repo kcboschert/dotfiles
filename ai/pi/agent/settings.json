@@ -46,9 +46,14 @@
   "groupToolCalls": false,
   "thinkingMode": "live",
   "liveToolPreview": true,
-  "liveToolPreviewLines": 5,
+  "liveToolPreviewLines": 4,
   "bashIntent": "model",
   "bashOutputMode": "preview",
   "bashCollapsedLines": 4000,
-  "extraToolOutputExpanded": false
+  "extraToolOutputExpanded": true,
+  "previewLines": 4,
+  "modelThinkingLevels": {
+    "llama-server=http://llamacpp:8080/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF:IQ3_XXS": "high",
+    "llama-server=http://llamacpp:8080/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF:IQ3_S": "medium"
+  }
 }
