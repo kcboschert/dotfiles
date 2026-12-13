@@ -2,6 +2,7 @@ import TurndownService from "turndown";
 import { gfm } from "@joplin/turndown-plugin-gfm";
 import { createDocument } from "@mixmark-io/domino";
 import { decodeHtmlEntities } from "./common.ts";
+import { writeFile } from "node:fs/promises";
 
 const MAX_CHARS = 25_000;
 
@@ -119,11 +120,26 @@ export const webFetch = async (url: string) => {
     if (ct.includes("html")) {
       // res.url is the final URL after redirects, so relative links resolve against the right origin
       text = htmlToText(text, res.url);
-      if (text.length > MAX_CHARS) text = text.slice(0, MAX_CHARS);
     } else {
-      if (text.length > MAX_CHARS) text = text.slice(0, MAX_CHARS);
       text = decodeHtmlEntities(text);
     }
+
+    // Write full content to /tmp if it exceeds MAX_CHARS
+    if (text.length > MAX_CHARS) {
+      const timestamp = Math.floor(Date.now() / 1000);
+      const filename = `webfetch-${timestamp}.md`;
+      const filepath = `/tmp/${filename}`;
+      await writeFile(filepath, text, "utf8");
+      const preview = text.slice(0, MAX_CHARS);
+      return {
+        content: [
+          { type: "text" as const, text: preview },
+          { type: "text" as const, text: `\n\n[Full content saved to ${filepath}. Use read tool to access the complete response.]` }
+        ],
+        details: {}
+      };
+    }
+
     return { content: [{ type: "text" as const, text }], details: {} };
   } catch (e) {
     return {
