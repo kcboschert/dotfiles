@@ -18,6 +18,11 @@ Create a "readme for robots" (`AGENTS.md`) that accelerates understanding for fu
 
 Explore the repository to build a mental model of the project. You determine which files to read. You may wish to dispatch one or more subagents in parallel to do this for you.
 
+* **Ignore gitignored files**: Never read or document files ignored by `.gitignore` (build artifacts, local state, secrets, generated files). They are not part of the project's tracked state. Use tools that respect `.gitignore`:
+  * Pi's `grep` and `find` tools respect `.gitignore` automatically.
+  * `rg` (ripgrep) respects `.gitignore` by default.
+  * `git ls-files` lists only tracked files; pipe it to `xargs grep` or similar when you need raw search.
+  * Raw `grep -r` and `find` do NOT respect `.gitignore` — don't use them for discovery.
 * **Identify Stack**: Determine the languages, frameworks, and build tools in use.
 * **Extract Workflows**: Find the commands for **installing dependencies**, **running tests**, **building**, and **starting** the project.
 * **Map Structure**: Understand the layout. identify source roots, test directories, and documentation.
