@@ -1,5 +1,5 @@
 /**
- * index.ts — Wiring: `↓`/`←` at an empty prompt opens the subagent session list.
+ * index.ts — Wiring: `←` at an empty prompt opens the subagent session list.
  *
  * Fires `/subagents:sessions` from @gotgenes/pi-subagents and swallows the key;
  * every other key passes through untouched. The decision itself is the pure
@@ -53,7 +53,7 @@ export default function (pi: ExtensionAPI): void {
     unsubscribeInput = ctx.ui.onTerminalInput((data) => {
       const state: TriggerState = {
         isRelease: isKeyRelease(data),
-        isDownOrLeft: matchesKey(data, "down") || matchesKey(data, "left"),
+        isLeft: matchesKey(data, "left"),
         editorEmpty: ctx.ui.getEditorText() === "",
         promptOpen,
         hasAgents: hasTrackedAgents(capturedService),

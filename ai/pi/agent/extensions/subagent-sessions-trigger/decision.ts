@@ -9,8 +9,8 @@
 export interface TriggerState {
   /** The key event is a release (kitty protocol sends press + release). */
   isRelease: boolean;
-  /** The key is `↓` or `←`. */
-  isDownOrLeft: boolean;
+  /** The key is `←`. */
+  isLeft: boolean;
   /** The prompt editor is empty. */
   editorEmpty: boolean;
   /** A UI prompt (picker, transcript pane) currently owns the keyboard. */
@@ -22,7 +22,7 @@ export interface TriggerState {
 export function shouldTrigger(state: TriggerState): boolean {
   return (
     !state.isRelease &&
-    state.isDownOrLeft &&
+    state.isLeft &&
     state.editorEmpty &&
     !state.promptOpen &&
     state.hasAgents
