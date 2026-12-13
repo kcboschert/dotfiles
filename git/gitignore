@@ -1,2 +1,4 @@
-.ducky_history
 .pi-subagents/
+.superpowers/
+docs/superpowers/
+pi-warden.md

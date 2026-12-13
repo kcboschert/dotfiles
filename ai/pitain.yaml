@@ -2,3 +2,7 @@ provider: "llamacpp"
 llamacpp_presets_file: ~/.config/pitain/presets.ini
 environment:
   - DUMMY_KEY=dummy
+pi_volumes:
+  - ~/.gitconfig:/root/.gitconfig:ro
+  - ~/.gitignore:/root/.gitignore:ro
+  - ~/.bin/diff-highlight:/usr/local/bin/diff-highlight:ro
