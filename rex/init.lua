@@ -6,6 +6,27 @@ rex.bind(leader .. ">ctrl+r", "client.mode.enter", { name = "repeat" })
 rex.bind("repeat/enter", "client.mode.exit")
 rex.bind("repeat/escape", "client.mode.exit")
 
+-- Tabs
+rex.bind(leader .. ">shift+n", "client.tab.new")
+rex.bind(leader .. ">c", "client.tab.new")
+rex.bind(leader .. ">,", "client.tab.rename")
+rex.bind(leader .. ">n", "client.tab.next")
+rex.bind(leader .. ">p", "client.tab.previous")
+rex.bind(leader .. ">1", "client.tab.goto", { index = 1 })
+rex.bind(leader .. ">2", "client.tab.goto", { index = 2 })
+rex.bind(leader .. ">3", "client.tab.goto", { index = 3 })
+rex.bind(leader .. ">4", "client.tab.goto", { index = 4 })
+rex.bind(leader .. ">5", "client.tab.goto", { index = 5 })
+rex.bind(leader .. ">6", "client.tab.goto", { index = 6 })
+rex.bind(leader .. ">7", "client.tab.goto", { index = 7 })
+rex.bind(leader .. ">8", "client.tab.goto", { index = 8 })
+rex.bind(leader .. ">9", "client.tab.goto", { index = 9 })
+
+rex.bind(leader .. ">shift+h", "pane.move.left")
+rex.bind(leader .. ">shift+j", "pane.move.down")
+rex.bind(leader .. ">shift+k", "pane.move.up")
+rex.bind(leader .. ">shift+l", "pane.move.right")
+
 -- Splits
 rex.bind(leader .. ">s", "pane.split", { direction = "down" })
 rex.bind(leader .. ">v", "pane.split", { direction = "right" })
@@ -21,27 +42,22 @@ rex.bind(leader .. ">ctrl+h", "pane.focus", { direction = "left" })
 rex.bind(leader .. ">ctrl+j", "pane.focus", { direction = "down" })
 rex.bind(leader .. ">ctrl+k", "pane.focus", { direction = "up" })
 rex.bind(leader .. ">ctrl+l", "pane.focus", { direction = "right" })
+rex.bind(leader .. ">z", "pane.zoom")
 
 -- Pane Resize
-rex.bind(leader .. ">shift+,", "pane.resize", { amount = 10, direction = "left" })
-rex.bind("repeat/shift+,", "pane.resize", { amount = 10, direction = "left" })
-rex.bind(leader .. ">shift+.", "pane.resize", { amount = 10, direction = "right" })
-rex.bind("repeat/shift+.", "pane.resize", { amount = 10, direction = "right" })
-rex.bind(leader .. ">-", "pane.resize", { amount = 10, direction = "down" })
-rex.bind("repeat/-", "pane.resize", { amount = 10, direction = "down" })
-rex.bind(leader .. ">shift+=", "pane.resize", { amount = 10, direction = "up" })
-rex.bind("repeat/shift+=", "pane.resize", { amount = 10, direction = "up" })
-
--- Sessions
-rex.bind(leader .. ">shift+c", "session.new")
-rex.bind(leader .. ">shift+l", "session.switch")
+rex.bind(leader .. ">=", "pane.balance")
+rex.bind(leader .. ">shift+,", "pane.resize", { amount = 5, direction = "left" })
+rex.bind("repeat/shift+,", "pane.resize", { amount = 5, direction = "left" })
+rex.bind(leader .. ">shift+.", "pane.resize", { amount = 5, direction = "right" })
+rex.bind("repeat/shift+.", "pane.resize", { amount = 5, direction = "right" })
+rex.bind(leader .. ">-", "pane.resize", { amount = 5, direction = "down" })
+rex.bind("repeat/-", "pane.resize", { amount = 5, direction = "down" })
+rex.bind(leader .. ">shift+=", "pane.resize", { amount = 5, direction = "up" })
+rex.bind("repeat/shift+=", "pane.resize", { amount = 5, direction = "up" })
+rex.bind(leader .. ">[", "pane.copy_mode.enter")
 
 -- Send prefix key to the program
 rex.bind(leader .. ">a", "pane.send_key", { key = leader })
 
 -- Config
 rex.bind(leader .. ">r", "client.config.reload")
-
--- Tabs
-rex.bind(leader .. ">shift+n", "client.tab.new")
-rex.bind(leader .. ">c", "client.tab.new")
