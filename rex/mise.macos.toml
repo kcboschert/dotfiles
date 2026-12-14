@@ -1,2 +1,8 @@
 [bootstrap.packages]
 "brew-cask:rex-app" = { version = "latest" }
+
+[dotfiles]
+"~/.config/rex/init.lua" = { source = "~/.dotfiles/rex/init.lua", mode = "symlink" }
+
+[bootstrap.hooks.post-dotfiles]
+run = "~/.dotfiles/rex/reload-config.sh"
