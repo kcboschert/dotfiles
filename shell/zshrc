@@ -6,6 +6,14 @@
 
 source "${HOME}/.zgenom/zgenom.zsh"
 
+if [ -f "$HOME/.env.local" ]; then
+  source $HOME/.env.local
+fi
+
+eval "$(starship init zsh)"
+eval "$(mise activate zsh)"
+eval "$(zoxide init zsh)"
+
 zgenom autoupdate
 # if the init script doesn't exist
 if ! zgenom saved; then
@@ -38,14 +46,6 @@ bindkey "^E" vi-end-of-line
 bindkey "^[[1;3C" forward-word  # Alt+Right
 bindkey "^[[1;3D" backward-word # Alt+Left
 bindkey "\e[3~" delete-char     # Delete
-
-if [ -f "$HOME/.env.local" ]; then
-  source $HOME/.env.local
-fi
-
-eval "$(starship init zsh)"
-eval "$(mise activate zsh)"
-eval "$(zoxide init zsh)"
 
 # zsh completions
 
