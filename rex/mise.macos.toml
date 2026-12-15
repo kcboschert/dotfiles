@@ -1,5 +1,5 @@
 [bootstrap.packages]
-"brew-cask:rex-app" = { version = "latest" }
+"brew-cask:rex-app" = { version = "latest", appdir = "~/Applications" }
 
 [dotfiles]
 "~/.config/rex/init.lua" = { source = "~/.dotfiles/rex/init.lua", mode = "symlink" }
