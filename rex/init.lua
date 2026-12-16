@@ -55,9 +55,39 @@ rex.bind("repeat/-", "pane.resize", { amount = 5, direction = "down" })
 rex.bind(leader .. ">shift+=", "pane.resize", { amount = 5, direction = "up" })
 rex.bind("repeat/shift+=", "pane.resize", { amount = 5, direction = "up" })
 rex.bind(leader .. ">[", "pane.copy_mode.enter")
+rex.bind(leader .. ">]", "pane.paste")
 
 -- Send prefix key to the program
 rex.bind(leader .. ">a", "pane.send_key", { key = leader })
 
 -- Config
 rex.bind(leader .. ">r", "client.config.reload")
+
+-- Last tab (tmux `last-window`)
+rex.action({
+	name = "last_window",
+	title = "Toggle Last Window",
+	run = function(ctx, args)
+		local view, err = rex.session.view({})
+		if err ~= nil then
+			error(err, 0)
+		end
+		local result, rerr = rex.call("focus_history.reverse", {
+			not_window_id = view.active_window_id,
+		})
+		if rerr ~= nil then
+			error(rerr, 0)
+		end
+		-- No other window has been focused yet.
+		if not result.reversed then
+			return
+		end
+
+		for index, window in ipairs(view.windows) do
+			if window.window_id == result.window_id then
+				rex.client.queue("client.tab.goto", { index = index })
+			end
+		end
+	end,
+})
+rex.bind(leader .. ">ctrl+a", "last_window")
