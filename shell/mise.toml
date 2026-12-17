@@ -42,7 +42,6 @@ zshrc = "activate"
 
 [tools]
 atuin = "latest"
-dotnet = ["9", "10"]
 lua = "latest"
 go = "latest"
 node = "latest"

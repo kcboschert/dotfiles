@@ -1,0 +1,13 @@
+[tools]
+"core:dotnet" = ["9", "10"]
+
+[settings]
+dotnet.isolated = false
+
+[bootstrap.directories."/etc/dotnet"]
+os = "unix"
+
+[bootstrap.files."/etc/dotnet/install_location"]
+content = "{{ env.HOME }}/.local/share/mise/dotnet-root"
+template = true
+os = "unix"
