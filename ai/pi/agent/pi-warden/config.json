@@ -1,6 +1,7 @@
 {
   "typesafe": true,
   "mode": "steer",
+  "action": { "failOpen": false },
   "typesafeBackend": {
     "label": "llama.cpp",
     "host": "http://localhost:8080",
