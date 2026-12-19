@@ -2,8 +2,9 @@
  * decision.ts — The trigger decision, pure and Pi-free.
  *
  * The wiring in index.ts feeds this with raw terminal input, editor state,
- * prompt-open state, and the published subagents service. True means: fire
- * `/subagents:sessions` and swallow the key.
+ * prompt-open state, and whether any agent is viewable — live in the manager
+ * or persisted in the session file. True means: fire `/subagents:sessions`
+ * and swallow the key.
  */
 
 export interface TriggerState {
@@ -15,7 +16,7 @@ export interface TriggerState {
   editorEmpty: boolean;
   /** A UI prompt (picker, transcript pane) currently owns the keyboard. */
   promptOpen: boolean;
-  /** The subagents service tracks at least one agent. */
+  /** At least one agent is viewable: tracked live, or persisted in the session file. */
   hasAgents: boolean;
 }
 

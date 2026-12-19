@@ -9,6 +9,7 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { isKeyRelease, matchesKey } from "@earendil-works/pi-tui";
 import { shouldTrigger, type TriggerState } from "./decision.ts";
+import { hasNavigablePersistedRuns } from "./persisted.ts";
 
 /** The service surface the gate needs, read off globalThis (see DESIGN.md). */
 interface SubagentsServiceSnapshot {
@@ -39,6 +40,13 @@ export default function (pi: ExtensionAPI): void {
    * the right service regardless of what children do to the global symbol.
    */
   let capturedService: SubagentsServiceSnapshot | undefined;
+  /**
+   * Whether the session file holds persisted run records, captured at
+   * session_start. Runs that finish during this runtime stay tracked in the
+   * live manager for the session lifetime, so the snapshot only needs the
+   * history that predates a `/resume` or `/reload`.
+   */
+  let hasPersistedRuns = false;
 
   pi.on("ui_prompt_start", () => {
     promptOpen = true;
@@ -49,6 +57,7 @@ export default function (pi: ExtensionAPI): void {
 
   pi.on("session_start", (_event, ctx) => {
     capturedService = (globalThis as Record<symbol, SubagentsServiceSnapshot | undefined>)[SERVICE_KEY];
+    hasPersistedRuns = hasNavigablePersistedRuns(ctx.sessionManager.getEntries());
     unsubscribeInput?.();
     unsubscribeInput = ctx.ui.onTerminalInput((data) => {
       const state: TriggerState = {
@@ -56,7 +65,7 @@ export default function (pi: ExtensionAPI): void {
         isLeft: matchesKey(data, "left"),
         editorEmpty: ctx.ui.getEditorText() === "",
         promptOpen,
-        hasAgents: hasTrackedAgents(capturedService),
+        hasAgents: hasTrackedAgents(capturedService) || hasPersistedRuns,
       };
       if (shouldTrigger(state)) {
         void pi.sendUserMessage("/subagents:sessions", { expandPromptTemplates: true });
